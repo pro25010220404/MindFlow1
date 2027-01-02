@@ -45,7 +45,7 @@ fun DeleteAccountScreen() {
     var submitted by remember { mutableStateOf(false) }
 
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
@@ -126,7 +126,7 @@ fun DeleteAccountScreen() {
                     Text("取消", color = MindFlowTextSecondary)
                 }
             },
-            containerColor = MindFlowSurface,
+            containerColor = Color(0xFFF3FAF6),
         )
     }
 }

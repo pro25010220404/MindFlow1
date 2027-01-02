@@ -1,6 +1,7 @@
 package com.mindflow.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,14 +71,14 @@ fun ProfileScreen(
     var showLogoutConfirm by remember { mutableStateOf(false) }
 
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
             MindFlowCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(size = 42.dp, initial = user?.displayInitial ?: "M")
-                    Spacer(Modifier.width(10.dp))
+                    Avatar(size = 40.dp, initial = user?.displayInitial ?: "M")
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             user?.displayName ?: "未登录",
@@ -85,7 +88,7 @@ fun ProfileScreen(
                         )
                         Text(
                             user?.let { "个人版 · @${it.username}" } ?: "个人版",
-                            fontSize = 10.sp,
+                            fontSize = 12.sp, lineHeight = 16.sp,
                             color = MindFlowTextTertiary,
                         )
                     }
@@ -101,13 +104,14 @@ fun ProfileScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { infoText = "多账号切换将在后续版本开放。" }
-                        .padding(vertical = 10.dp),
+                        .heightIn(min = 56.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         Modifier
-                            .size(38.dp)
-                            .background(MindFlowSurfaceHigh, CircleShape),
+                            .size(36.dp)
+                            .background(MindFlowMint.copy(alpha = 0.12f), RoundedCornerShape(11.dp))
+                            .border(1.dp, Color.White.copy(alpha = 0.65f), RoundedCornerShape(11.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -117,13 +121,13 @@ fun ProfileScreen(
                             modifier = Modifier.size(18.dp),
                         )
                     }
-                    Spacer(Modifier.width(10.dp))
-                    Text("添加账号", fontSize = 13.sp, color = MindFlowText, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
+                    Text("添加账号", fontSize = 15.sp, lineHeight = 20.sp, color = MindFlowText, modifier = Modifier.weight(1f))
                     Icon(
                         Icons.Outlined.ChevronRight,
                         contentDescription = null,
                         tint = MindFlowTextTertiary,
-                        modifier = Modifier.size(17.dp),
+                        modifier = Modifier.size(16.dp),
                     )
                 }
             }
@@ -145,11 +149,11 @@ fun ProfileScreen(
 
         item {
             MindFlowCard {
-                MenuRow(Icons.Outlined.Link, "登录设备管理", "3 台设备已同步") {
+                MenuRow(Icons.Outlined.Link, "登录设备管理", "查看已登录设备") {
                     onNavigate(Routes.CONNECTIONS)
                 }
                 MenuDivider()
-                MenuRow(Icons.Outlined.VerifiedUser, "授权管理", "1 个已授权应用") {
+                MenuRow(Icons.Outlined.VerifiedUser, "授权管理", "查看已授权应用") {
                     onNavigate(Routes.PRIVACY)
                 }
             }
@@ -235,13 +239,14 @@ private fun MenuRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 7.dp),
+            .heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
                 .size(36.dp)
-                .background(MindFlowSurfaceHigh, RoundedCornerShape(11.dp)),
+                .background(MindFlowMint.copy(alpha = 0.12f), RoundedCornerShape(11.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.65f), RoundedCornerShape(11.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -251,20 +256,20 @@ private fun MenuRow(
                 modifier = Modifier.size(18.dp),
             )
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium,
                 color = if (danger) MindFlowRed else MindFlowText,
             )
-            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MindFlowTextTertiary)
+            Text(subtitle, fontSize = 12.sp, lineHeight = 16.sp, color = MindFlowTextTertiary)
         }
         Icon(
             Icons.Outlined.ChevronRight,
             contentDescription = null,
             tint = MindFlowTextTertiary,
-            modifier = Modifier.size(17.dp),
+            modifier = Modifier.size(16.dp),
         )
     }
 }
@@ -274,23 +279,26 @@ private fun ValueRow(icon: ImageVector, label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
+            .heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = MindFlowMint, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(label, fontSize = 13.sp, color = MindFlowText, modifier = Modifier.weight(1f))
-        Text(value, fontSize = 11.sp, color = MindFlowTextSecondary)
+        Box(
+            Modifier
+                .size(36.dp)
+                .background(MindFlowMint.copy(alpha = 0.12f), RoundedCornerShape(11.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.65f), RoundedCornerShape(11.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = MindFlowMint, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(label, fontSize = 15.sp, lineHeight = 20.sp, color = MindFlowText, modifier = Modifier.weight(1f))
+        Text(value, fontSize = 12.sp, color = MindFlowTextSecondary)
     }
 }
 
 @Composable
 private fun MenuDivider() {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .height(1.dp)
-            .background(MindFlowLineSoft.copy(alpha = 0.7f)),
-    )
+    // v14：分割线缩进 48dp 对齐文字列（图标砖36+gap12），不再通栏
+    HorizontalDivider(color = MindFlowMint.copy(alpha = 0.10f), modifier = Modifier.padding(start = 48.dp))
 }

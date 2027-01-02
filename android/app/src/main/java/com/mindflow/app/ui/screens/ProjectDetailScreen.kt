@@ -1,7 +1,6 @@
 package com.mindflow.app.ui.screens
 
 import android.content.Intent
-import android.widget.Toast
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -45,6 +44,7 @@ import com.mindflow.app.ui.components.Chip
 import com.mindflow.app.ui.components.EmptyHint
 import com.mindflow.app.ui.components.GlassAlertDialog
 import com.mindflow.app.ui.components.GlassOutlinedButton
+import com.mindflow.app.ui.components.rememberGlassMessage
 import com.mindflow.app.ui.components.MindFlowCard
 import com.mindflow.app.ui.components.MintFilterChip
 import com.mindflow.app.ui.components.ProjectEditorSheet
@@ -74,6 +74,7 @@ fun ProjectDetailScreen(
     onDeleted: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val showGlassMessage = rememberGlassMessage()
     val projects by viewModel.projects.collectAsStateWithLifecycle()
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     val events by viewModel.events.collectAsStateWithLifecycle()
@@ -96,7 +97,7 @@ fun ProjectDetailScreen(
     val projectMemories = memories.filter { it.project == project.name }
 
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
@@ -277,7 +278,7 @@ fun ProjectDetailScreen(
                         stack = keywords.take(3),
                     ),
                 )
-                Toast.makeText(context, "项目已更新", Toast.LENGTH_SHORT).show()
+                showGlassMessage("项目已更新")
             },
         )
     }
@@ -292,7 +293,7 @@ fun ProjectDetailScreen(
                     onClick = {
                         viewModel.deleteProject(project.id)
                         showDeleteConfirm = false
-                        Toast.makeText(context, "项目已删除", Toast.LENGTH_SHORT).show()
+                        showGlassMessage("项目已删除")
                         onDeleted()
                     },
                 ) { Text("确认删除", color = MindFlowRed) }
@@ -302,7 +303,7 @@ fun ProjectDetailScreen(
                     Text("取消", color = MindFlowTextTertiary)
                 }
             },
-            containerColor = MindFlowSurface,
+            containerColor = Color(0xFFF3FAF6),
         )
     }
 }
@@ -319,7 +320,7 @@ private fun SectionLabel(text: String) {
 
 @Composable
 private fun ProjectMessageCard(event: EventItem) {
-    MindFlowCard(contentPadding = 18.dp) {
+    MindFlowCard(contentPadding = 16.dp) {
         Text(
             event.title,
             style = MaterialTheme.typography.titleMedium,
@@ -352,7 +353,7 @@ private fun ProjectMessageCard(event: EventItem) {
 
 @Composable
 private fun ProjectMemoryCard(memory: MemoryItem) {
-    MindFlowCard(contentPadding = 18.dp) {
+    MindFlowCard(contentPadding = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Chip(memory.kind.label, MindFlowMint)
             Spacer(Modifier.weight(1f))

@@ -153,7 +153,7 @@ fun WorkbenchContent(
     val overview = state.overview
 
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -472,7 +472,7 @@ fun WorkbenchContent(
             confirmButton = {
                 TextButton(onClick = { actions.clearProjectFeed() }) { Text("关闭") }
             },
-            containerColor = MindFlowSurface,
+            containerColor = Color(0xFFF3FAF6),
         )
     }
 
@@ -911,7 +911,7 @@ private fun TaskCandidateDetailDialog(
                 TextButton(onClick = onDismiss) { Text("关闭") }
             }
         },
-        containerColor = MindFlowSurface,
+        containerColor = Color(0xFFF3FAF6),
     )
 }
 
@@ -966,7 +966,7 @@ private fun InsightDetailDialog(
                 TextButton(onClick = onDismiss) { Text("关闭") }
             }
         },
-        containerColor = MindFlowSurface,
+        containerColor = Color(0xFFF3FAF6),
     )
 }
 
@@ -1098,7 +1098,7 @@ private fun EditCandidateDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MindFlowSurface, RoundedCornerShape(24.dp))
+                .background(Color.White.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -1161,7 +1161,7 @@ private fun IgnoreDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MindFlowSurface, RoundedCornerShape(24.dp))
+                .background(Color.White.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

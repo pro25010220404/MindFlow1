@@ -1,6 +1,5 @@
 package com.mindflow.app.ui.screens
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -41,6 +39,7 @@ import com.mindflow.app.ui.MindFlowViewModel
 import com.mindflow.app.ui.components.Chip
 import com.mindflow.app.ui.components.EmptyHint
 import com.mindflow.app.ui.components.MindFlowCard
+import com.mindflow.app.ui.components.rememberGlassMessage
 import com.mindflow.app.ui.components.ProjectEditorSheet
 import com.mindflow.app.ui.theme.MindFlowMint
 import com.mindflow.app.ui.theme.MindFlowSurfaceHigh
@@ -53,7 +52,7 @@ fun ProjectsScreen(
     viewModel: MindFlowViewModel,
     onOpenProject: (String) -> Unit,
 ) {
-    val context = LocalContext.current
+    val showGlassMessage = rememberGlassMessage()
     val projects by viewModel.projects.collectAsStateWithLifecycle()
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     val events by viewModel.events.collectAsStateWithLifecycle()
@@ -62,23 +61,27 @@ fun ProjectsScreen(
     var showCreate by remember { mutableStateOf(false) }
 
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "共 ${projects.size} 个项目",
-                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                    color = MindFlowTextTertiary,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.weight(1f)) {
+                    // v9: 与任务/审批大标题同档
+                    Text("项目", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MindFlowText)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "共 ${projects.size} 个项目 · ${tasks.count { it.status == com.mindflow.app.data.model.TaskStatus.WAITING_CONFIRMATION }} 个方案等你批准",
+                        fontSize = 13.sp,
+                        color = MindFlowTextSecondary,
+                    )
+                }
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .background(MindFlowMint, RoundedCornerShape(50))
                         .clickable { showCreate = true }
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -91,7 +94,7 @@ fun ProjectsScreen(
                     Text(
                         "新建",
                         color = Color.White,
-                        fontSize = 12.sp,
+                        fontSize = 13.sp, // v9: 与任务页新建按钮同档
                         fontWeight = FontWeight.Medium,
                     )
                 }
@@ -99,13 +102,25 @@ fun ProjectsScreen(
         }
 
         if (projects.isEmpty()) {
-            item { EmptyHint("还没有项目，点击「新建」创建一个") }
+            item {
+                EmptyHint(
+                    "还没有项目，建一个后任务和记忆会按项目归拢",
+                    actionLabel = "新建项目",
+                    onAction = { showCreate = true },
+                )
+            }
         } else {
             items(projects, key = { it.id }) { project ->
                 ProjectCard(
                     project = project,
                     messageCount = events.count { it.project == project.name },
                     taskCount = tasks.count { it.project == project.name },
+                    // v9: 本项目待拍板数——开发者先看哪个项目等自己，而不是消息条数
+                    waitingCount = tasks.count {
+                        it.project == project.name &&
+                            (it.status == com.mindflow.app.data.model.TaskStatus.WAITING_CONFIRMATION ||
+                                it.status == com.mindflow.app.data.model.TaskStatus.WAITING_REVIEW)
+                    },
                     memoryCount = memories.count { it.project == project.name },
                     onClick = { onOpenProject(project.id) },
                 )
@@ -121,7 +136,7 @@ fun ProjectsScreen(
             onDismiss = { showCreate = false },
             onSave = { name, repoLinks, keywords, active ->
                 viewModel.createProject(name, repoLinks, keywords, active)
-                Toast.makeText(context, "项目已创建", Toast.LENGTH_SHORT).show()
+                showGlassMessage("项目已创建")
             },
         )
     }
@@ -132,10 +147,11 @@ private fun ProjectCard(
     project: Project,
     messageCount: Int,
     taskCount: Int,
+    waitingCount: Int,
     memoryCount: Int,
     onClick: () -> Unit,
 ) {
-    MindFlowCard(onClick = onClick, contentPadding = 20.dp) {
+    MindFlowCard(onClick = onClick, contentPadding = 16.dp) { // v9: 全站卡片内边距统一
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
@@ -181,7 +197,11 @@ private fun ProjectCard(
         }
         if (project.keywords.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // v9: 关键词用 FlowRow 换行，窄屏长词不再横向溢出
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 project.keywords.take(3).forEach { keyword ->
                     Chip(keyword, MindFlowTextSecondary)
                 }
@@ -192,9 +212,14 @@ private fun ProjectCard(
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            "$messageCount 条消息 · $taskCount 个待办 · $memoryCount 条记忆",
+            buildString {
+                if (waitingCount > 0) append("$waitingCount 个等你拍板 · ")
+                append("$taskCount 个任务 · $messageCount 条消息 · $memoryCount 条记忆")
+            },
             fontSize = 12.sp,
-            color = MindFlowTextTertiary,
+            // v9: 有待拍板时整行升为薄荷强调，一眼定位要处理的项目
+            color = if (waitingCount > 0) MindFlowMint else MindFlowTextTertiary,
+            fontWeight = if (waitingCount > 0) FontWeight.SemiBold else FontWeight.Normal,
         )
     }
 }

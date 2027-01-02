@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,6 +46,9 @@ fun MintTextField(
     leading: (@Composable () -> Unit)? = null,
     singleLine: Boolean = true,
     minLines: Int = 1,
+    // v11: 键盘类型/回车动作由调用方决定（搜索/下一步/完成），默认不改变旧行为
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -49,8 +56,11 @@ fun MintTextField(
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        // v11: 读屏能念出字段用途，不只靠占位文字猜
+        modifier = modifier.semantics { contentDescription = placeholder },
         singleLine = singleLine,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         minLines = if (singleLine) 1 else minLines,
         textStyle = TextStyle(
             fontSize = 14.sp,
@@ -86,7 +96,8 @@ fun MintTextField(
                             text = placeholder,
                             fontSize = 14.sp,
                             lineHeight = 21.sp,
-                            color = MindFlowTextTertiary.copy(alpha = 0.8f),
+                            // v11: 占位不再叠透明度，三级色在浅灰填充上保持可读
+                            color = MindFlowTextTertiary,
                             maxLines = if (singleLine) 1 else Int.MAX_VALUE,
                             overflow = if (singleLine) TextOverflow.Ellipsis else TextOverflow.Clip,
                         )

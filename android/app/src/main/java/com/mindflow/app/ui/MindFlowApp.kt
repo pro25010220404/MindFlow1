@@ -7,10 +7,12 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,11 +21,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -41,15 +46,25 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Devices
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,10 +74,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -103,12 +123,21 @@ import com.mindflow.app.ui.screens.ProjectsScreen
 import com.mindflow.app.ui.screens.SettingsScreen
 import com.mindflow.app.ui.screens.TaskDetailScreen
 import com.mindflow.app.ui.screens.TasksScreen
+import com.mindflow.app.ui.screens.AgentCenterScreen
 import com.mindflow.app.ui.screens.WelcomeScreen
+import com.mindflow.app.ui.screens.WorkbenchScreen
 import com.mindflow.app.ui.components.AmbientBackground
+import com.mindflow.app.ui.components.GlassSnackbarHost
+import com.mindflow.app.ui.components.LocalGlassSnackbar
 import com.mindflow.app.ui.components.BrandLogo
 import com.mindflow.app.ui.components.FlowSplash
+import com.mindflow.app.ui.theme.GlassFill
+import com.mindflow.app.ui.theme.GlassFillSoft
+import com.mindflow.app.ui.theme.GlassFillStrong
+import com.mindflow.app.ui.theme.GlassBorder
 import com.mindflow.app.ui.theme.MindFlowBg
 import com.mindflow.app.ui.theme.MindFlowGreen
+import com.mindflow.app.ui.theme.MindFlowLineSoft
 import com.mindflow.app.ui.theme.MindFlowMint
 import com.mindflow.app.ui.theme.MindFlowText
 import com.mindflow.app.ui.theme.MindFlowTextSecondary
@@ -120,6 +149,8 @@ object Routes {
     const val MESSAGES = "messages"
     const val TASKS = "tasks"
     const val PROFILE = "profile"
+    const val WORKBENCH = "workbench"
+    const val AGENT = "agent"
 
     const val TASK_DETAIL = "task/{taskId}"
     const val PROJECTS = "projects"
@@ -140,7 +171,6 @@ object Routes {
         TASK_DETAIL,
         PROJECT_DETAIL,
         DWS,
-        SETTINGS,
         PRIVACY,
         PROFILE,
         CONNECTIONS,
@@ -160,17 +190,14 @@ private data class DrawerEntry(
     val icon: ImageVector,
 )
 
-private val drawerGroups = listOf(
-    "工作区" to listOf(
-        DrawerEntry(Routes.ASSISTANT, "AI 助手", Icons.Outlined.AutoAwesome),
-        DrawerEntry(Routes.TASKS, "待办", Icons.Outlined.Assignment),
-        DrawerEntry(Routes.PROJECTS, "项目管理", Icons.Outlined.Folder),
-    ),
-    "运行与连接" to listOf(
-        DrawerEntry(Routes.APPROVALS, "待你决定", Icons.Outlined.VerifiedUser),
-        DrawerEntry(Routes.EXECUTION, "执行跟踪", Icons.Outlined.PlayArrow),
-        DrawerEntry(Routes.DELIVERY, "结果审核", Icons.Outlined.CheckCircle),
-    ),
+// v6：侧边栏只留干净的一级入口，不点开展开；
+// 信息采集/个人中心/隐私/设备/运行中心全部归入设置页面内部。
+private val drawerEntries = listOf(
+    DrawerEntry(Routes.ASSISTANT, "助手", Icons.Outlined.AutoAwesome),
+    DrawerEntry(Routes.TASKS, "任务", Icons.Outlined.Assignment),
+    DrawerEntry(Routes.APPROVALS, "审批", Icons.Outlined.VerifiedUser),
+    DrawerEntry(Routes.PROJECTS, "项目", Icons.Outlined.Folder),
+    DrawerEntry(Routes.SETTINGS, "设置", Icons.Outlined.Settings),
 )
 
 @Composable
@@ -185,7 +212,7 @@ fun MindFlowApp() {
         AnimatedVisibility(
             visible = !splashDone,
             enter = EnterTransition.None,
-            exit = fadeOut(tween(durationMillis = 220)),
+            exit = fadeOut(tween(durationMillis = 200)),
         ) {
             FlowSplash(onFinished = { splashDone = true })
         }
@@ -213,6 +240,11 @@ private fun MindFlowContent() {
     }
 
     val user = (session as SessionState.LoggedIn).user
+    val allTasks by viewModel.tasks.collectAsStateWithLifecycle()
+    val pendingDecisionCount = allTasks.count {
+        it.status == com.mindflow.app.data.model.TaskStatus.WAITING_CONFIRMATION ||
+            it.status == com.mindflow.app.data.model.TaskStatus.WAITING_REVIEW
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route ?: Routes.ASSISTANT
     val drawerProgress = remember { Animatable(0f) }
@@ -277,6 +309,8 @@ private fun MindFlowContent() {
         return
     }
 
+    val glassSnackbar = remember { SnackbarHostState() }
+
     Box(Modifier.fillMaxSize()) {
         // 页面层：抽屉打开时轻微缩小并右移，形成纵深
         Box(
@@ -293,8 +327,19 @@ private fun MindFlowContent() {
                     clip = p > 0.001f
                 },
         ) {
+        CompositionLocalProvider(LocalGlassSnackbar provides glassSnackbar) {
         Scaffold(
             containerColor = Color.Transparent,
+            snackbarHost = { GlassSnackbarHost(glassSnackbar) },
+            bottomBar = {
+                if (route in BOTTOM_ROUTES) {
+                    MindFlowBottomBar(
+                        route = route,
+                        pendingDecisionCount = pendingDecisionCount,
+                        onNavigate = navigate,
+                    )
+                }
+            },
             topBar = {
                 MindFlowTopBar(
                     title = titleFor(route),
@@ -323,6 +368,8 @@ private fun MindFlowContent() {
                 composable(Routes.PROFILE) {
                     ProfileScreen(viewModel = viewModel, onNavigate = pushNavigate)
                 }
+                composable(Routes.WORKBENCH) { WorkbenchScreen(viewModel = viewModel) }
+                composable(Routes.AGENT) { AgentCenterScreen(viewModel = viewModel) }
                 composable(Routes.TASK_DETAIL) { entry ->
                     TaskDetailScreen(
                         taskId = entry.arguments?.getString("taskId").orEmpty(),
@@ -365,6 +412,7 @@ private fun MindFlowContent() {
                     )
                 }
             }
+        }
         }
         }
 
@@ -473,7 +521,8 @@ private fun DrawerContent(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(18.dp),
+                .padding(18.dp)
+                .verticalScroll(rememberScrollState()),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BrandLogo(Modifier.size(36.dp))
@@ -492,14 +541,19 @@ private fun DrawerContent(
             }
             Spacer(Modifier.height(22.dp))
 
-            drawerGroups.forEach { (group, entries) ->
-                Text(
-                    group,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MindFlowTextTertiary,
-                    modifier = Modifier.padding(start = 10.dp, bottom = 8.dp),
-                )
-                entries.forEach { entry ->
+            run {
+                drawerEntries.forEach { entry ->
+                    // v10: 工作区（助手/任务/审批/项目）与管理（设置）之间加细分隔，
+                    // 高频与低频入口扫读时先分两组，不再逐行辨认；仍是一级入口、不展开
+                    if (entry.route == Routes.SETTINGS) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                                .height(1.dp)
+                                .background(MindFlowLineSoft),
+                        )
+                    }
                     val selected = currentRoute == entry.route
                     val itemShape = RoundedCornerShape(999.dp)
                     Row(
@@ -524,35 +578,35 @@ private fun DrawerContent(
                                     Modifier
                                 },
                             )
+                            .semantics { this.selected = selected }
                             .clickable { onNavigate(entry.route) }
-                            .padding(horizontal = 12.dp, vertical = 11.dp),
+                            .padding(horizontal = 14.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
                             entry.icon,
                             contentDescription = entry.label,
                             tint = if (selected) MindFlowMint else MindFlowTextSecondary,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(21.dp),
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(12.dp))
                         Text(
                             entry.label,
                             color = if (selected) MindFlowText else MindFlowTextSecondary,
-                            fontSize = 13.sp,
+                            fontSize = 15.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         )
-                        if (entry.route == Routes.ASSISTANT) {
+                        if (selected) { // v9: 「当前」跟随实际选中页，原硬编码在助手行会说谎
                             Spacer(Modifier.weight(1f))
                             Text(
                                 "当前",
                                 color = if (selected) MindFlowMint.copy(alpha = 0.85f) else MindFlowTextTertiary,
-                                fontSize = 9.sp,
+                                fontSize = 11.sp,
                             )
                         }
                     }
-                    Spacer(Modifier.height(3.dp))
+                    Spacer(Modifier.height(6.dp))
                 }
-                Spacer(Modifier.height(14.dp))
             }
 
             Spacer(Modifier.weight(1f))
@@ -575,7 +629,7 @@ private fun DrawerContent(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(6.dp).background(MindFlowGreen, CircleShape))
                     Spacer(Modifier.width(6.dp))
-                    Text("3 台设备已同步", color = MindFlowTextTertiary, fontSize = 10.sp)
+                    Text("已登录", color = MindFlowTextTertiary, fontSize = 11.sp)
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -588,7 +642,7 @@ private fun DrawerContent(
                     Spacer(Modifier.width(8.dp))
                     Column {
                         Text(user.displayName, color = MindFlowText, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                        Text("个人版", color = MindFlowTextTertiary, fontSize = 9.sp)
+                        Text("个人版", color = MindFlowTextTertiary, fontSize = 11.sp)
                     }
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { onNavigate(Routes.SETTINGS) }) {
@@ -623,12 +677,30 @@ private fun MindFlowTopBar(
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = if (showBack) onBack else onMenu) {
-            Icon(
-                if (showBack) Icons.AutoMirrored.Outlined.ArrowBack else Icons.Outlined.Menu,
-                contentDescription = if (showBack) "返回" else "打开菜单",
-                tint = MindFlowTextSecondary,
-            )
+        // v5：侧边栏收纳全部功能，顶栏左侧液态玻璃圆形菜单键打开侧边栏；
+        // 二级页面显示返回键。
+        if (!showBack) {
+            Box(
+                Modifier
+                    .size(44.dp) // v9: 菜单键补到 44dp 触控基线
+                    .shadow(6.dp, CircleShape, ambientColor = Color(0x260E7C72), spotColor = Color(0x260E7C72))
+                    .background(GlassFillStrong, CircleShape)
+                    .border(1.dp, GlassBorder, CircleShape)
+                    .clickable { onMenu() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.Menu, contentDescription = "打开侧边栏", tint = MindFlowText, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+        }
+        if (showBack) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = "返回",
+                    tint = MindFlowTextSecondary,
+                )
+            }
         }
         if (showBack) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -649,7 +721,7 @@ private fun MindFlowTopBar(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "MindFlow · 个人 AI 助手",
+                    "批准前不执行 · 执行完你审核",
                     style = MaterialTheme.typography.labelSmall,
                     color = MindFlowTextTertiary,
                 )
@@ -676,6 +748,115 @@ private fun MindFlowTopBar(
     }
 }
 
+// v6：底栏只在四个重要一级页出现，二级页全屏沉浸
+private val BOTTOM_ROUTES = setOf(
+    Routes.ASSISTANT,
+    Routes.TASKS,
+    Routes.APPROVALS,
+    Routes.PROJECTS,
+)
+
+private data class BottomEntry(val route: String, val label: String, val icon: ImageVector)
+
+// v5：底栏只放重要入口，其余全部在侧边栏
+private val bottomEntries = listOf(
+    BottomEntry(Routes.ASSISTANT, "助手", Icons.Outlined.AutoAwesome),
+    BottomEntry(Routes.TASKS, "任务", Icons.Outlined.Assignment),
+    BottomEntry(Routes.APPROVALS, "审批", Icons.Outlined.VerifiedUser),
+    BottomEntry(Routes.PROJECTS, "项目", Icons.Outlined.Folder),
+)
+
+@Composable
+private fun MindFlowBottomBar(
+    route: String,
+    pendingDecisionCount: Int,
+    onNavigate: (String) -> Unit,
+) {
+    // v5 悬浮液态玻璃胶囊底栏：半透明 + 白色高光描边 + 柔投影，
+    // 选中态为薄荷玻璃高亮块，内容从底栏下方透出。
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 8.dp), // v16: 与对话框同边距20dp、收窄
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier
+                .shadow(18.dp, RoundedCornerShape(999.dp), ambientColor = Color(0x330E7C72), spotColor = Color(0x330E7C72))
+                .clip(RoundedCornerShape(999.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.88f), Color.White.copy(alpha = 0.66f)),
+                    ),
+                )
+                .border(1.dp, GlassBorder, RoundedCornerShape(999.dp))
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            bottomEntries.forEach { entry ->
+                val selected = route == entry.route
+                Column(
+                    modifier = Modifier
+                        .weight(1f) // v9: 四项等宽，窄屏不挤、热区均匀
+                        .semantics { this.selected = selected }
+                        .clip(RoundedCornerShape(999.dp))
+                        .then(
+                            if (selected) Modifier
+                                .background(MindFlowMint.copy(alpha = 0.16f), RoundedCornerShape(999.dp))
+                                .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(999.dp))
+                            else Modifier,
+                        )
+                        .clickable { onNavigate(entry.route) }
+                        .heightIn(min = 44.dp)
+                        .padding(horizontal = 8.dp, vertical = 6.dp), // v16: 只图标、收窄
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    if (entry.route == Routes.APPROVALS && pendingDecisionCount > 0) {
+                        BadgedBox(badge = { Badge { Text("$pendingDecisionCount") } }) {
+                            BottomEntryIcon(entry, selected)
+                        }
+                    } else {
+                        BottomEntryIcon(entry, selected)
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+// v16: 助手图标 = AI 形象（一个圆 + 两个长胶囊眼睛），其余入口用线性图标
+// v17: 总裁反馈图标里面不要灰——选中深薄荷圆+白眼睛，未选中浅薄荷圆+深薄荷眼睛，全程无灰
+@Composable
+private fun BottomEntryIcon(entry: BottomEntry, selected: Boolean) {
+    val tint = if (selected) MindFlowMint else MindFlowTextTertiary
+    if (entry.route == Routes.ASSISTANT) {
+        Canvas(Modifier.size(24.dp)) {
+            val r = size.minDimension / 2f
+            drawCircle(
+                color = if (selected) MindFlowMint else Color(0xFFCDEEE0),
+                radius = r,
+                center = center,
+            )
+            val ew = size.width * 0.11f
+            val eh = size.height * 0.42f
+            val dx = size.width * 0.16f
+            listOf(center.x - dx, center.x + dx).forEach { x ->
+                drawRoundRect(
+                    color = if (selected) Color.White else MindFlowMint,
+                    topLeft = Offset(x - ew / 2f, center.y - eh / 2f),
+                    size = Size(ew, eh),
+                    cornerRadius = CornerRadius(ew / 2f, ew / 2f),
+                )
+            }
+        }
+    } else {
+        Icon(entry.icon, contentDescription = entry.label, tint = tint, modifier = Modifier.size(22.dp))
+    }
+}
+
 @Composable
 private fun SessionLoading() {
     Box(
@@ -699,14 +880,16 @@ private fun SessionLoading() {
 private fun titleFor(route: String): String = when (route) {
     Routes.ASSISTANT -> "MindFlow"
     Routes.MESSAGES -> "消息"
-    Routes.TASKS -> "待办"
-    Routes.PROFILE -> "账号管理"
+    Routes.TASKS -> "任务"
+    Routes.PROFILE -> "我的"
+    Routes.WORKBENCH -> "工作台"
+    Routes.AGENT -> "Agent 中心"
     Routes.TASK_DETAIL -> "待办详情"
     Routes.PROJECTS -> "项目管理"
     Routes.PROJECT_DETAIL -> "项目详情"
     Routes.CONNECTIONS -> "连接管理"
     Routes.DWS -> "钉钉消息采集"
-    Routes.APPROVALS -> "待你决定"
+    Routes.APPROVALS -> "审批"
     Routes.EXECUTION -> "执行跟踪"
     Routes.DELIVERY -> "结果审核"
     Routes.SETTINGS -> "设置"

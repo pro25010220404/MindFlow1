@@ -75,7 +75,7 @@ fun ExecutionScreen(
     val selected = tasks.firstOrNull { it.id == selectedId } ?: candidates.firstOrNull()
 
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -104,7 +104,7 @@ fun ExecutionScreen(
                         Text(
                             metric.label,
                             color = MindFlowTextTertiary,
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             modifier = Modifier.width(70.dp),
                         )
                         LinearProgressIndicator(
@@ -116,7 +116,7 @@ fun ExecutionScreen(
                             trackColor = MindFlowLine,
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text(metric.value, color = MindFlowTextSecondary, fontSize = 10.sp)
+                        Text(metric.value, color = MindFlowTextSecondary, fontSize = 11.sp)
                     }
                     Spacer(Modifier.height(5.dp))
                 }
@@ -159,7 +159,7 @@ fun ExecutionScreen(
                             selectedContainerColor = MindFlowCyan.copy(alpha = 0.16f),
                             selectedLabelColor = MindFlowCyan,
                             labelColor = MindFlowTextTertiary,
-                            containerColor = MindFlowSurface,
+                            containerColor = Color(0xFFF3FAF6),
                         ),
                     )
                 }

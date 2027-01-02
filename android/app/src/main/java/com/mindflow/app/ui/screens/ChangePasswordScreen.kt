@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,8 +45,19 @@ fun ChangePasswordScreen() {
     var error by remember { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(false) }
 
+    // v11: 保存逻辑抽一份，按钮与键盘「完成」共用同一校验
+    fun save() {
+        error = when {
+            current.isBlank() -> "请输入当前密码"
+            newPassword.length < 6 -> "新密码至少 6 位"
+            newPassword != confirmPassword -> "两次输入的新密码不一致"
+            else -> null
+        }
+        saved = error == null
+    }
+
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
@@ -58,6 +73,10 @@ fun ChangePasswordScreen() {
                     onValueChange = { current = it },
                     label = { Text("当前密码") },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next,
+                    ),
                     visualTransformation = PasswordVisualTransformation(),
                     colors = glassTextFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
@@ -68,6 +87,10 @@ fun ChangePasswordScreen() {
                     onValueChange = { newPassword = it },
                     label = { Text("新密码（至少 6 位）") },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next,
+                    ),
                     visualTransformation = PasswordVisualTransformation(),
                     colors = glassTextFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
@@ -78,6 +101,11 @@ fun ChangePasswordScreen() {
                     onValueChange = { confirmPassword = it },
                     label = { Text("确认新密码") },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { save() }),
                     visualTransformation = PasswordVisualTransformation(),
                     colors = glassTextFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
@@ -96,15 +124,7 @@ fun ChangePasswordScreen() {
                 }
                 Spacer(Modifier.height(14.dp))
                 Button(
-                    onClick = {
-                        error = when {
-                            current.isBlank() -> "请输入当前密码"
-                            newPassword.length < 6 -> "新密码至少 6 位"
-                            newPassword != confirmPassword -> "两次输入的新密码不一致"
-                            else -> null
-                        }
-                        saved = error == null
-                    },
+                    onClick = { save() },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(

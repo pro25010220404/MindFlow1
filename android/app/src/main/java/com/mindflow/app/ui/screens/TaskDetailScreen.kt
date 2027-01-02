@@ -257,7 +257,7 @@ fun TaskDetailScreen(
             dismissButton = {
                 TextButton(onClick = { dialog = null }) { Text("返回") }
             },
-            containerColor = MindFlowSurface,
+            containerColor = Color(0xFFF3FAF6),
         )
 
         TaskDialog.REJECT, TaskDialog.REVIEW_REJECT -> GlassAlertDialog(
@@ -302,7 +302,7 @@ fun TaskDetailScreen(
             dismissButton = {
                 TextButton(onClick = { dialog = null }) { Text("返回") }
             },
-            containerColor = MindFlowSurface,
+            containerColor = Color(0xFFF3FAF6),
         )
 
         TaskDialog.CANCEL -> GlassAlertDialog(
@@ -327,7 +327,7 @@ fun TaskDetailScreen(
             dismissButton = {
                 TextButton(onClick = { dialog = null }) { Text("返回") }
             },
-            containerColor = MindFlowSurface,
+            containerColor = Color(0xFFF3FAF6),
         )
 
         TaskDialog.REVIEW_ACCEPT -> GlassAlertDialog(
@@ -355,7 +355,7 @@ fun TaskDetailScreen(
             dismissButton = {
                 TextButton(onClick = { dialog = null }) { Text("再看看") }
             },
-            containerColor = MindFlowSurface,
+            containerColor = Color(0xFFF3FAF6),
         )
 
         null -> Unit
@@ -546,7 +546,7 @@ private fun ImpactCount(
 ) {
     Column(modifier) {
         Text(value, color = color, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        Text(label, color = MindFlowTextTertiary, fontSize = 10.sp)
+        Text(label, color = MindFlowTextTertiary, fontSize = 11.sp)
     }
 }
 
@@ -675,7 +675,7 @@ private fun DeliveryTab(task: Task, viewModel: MindFlowViewModel) {
                 Text("已交付并写入项目记忆", color = MindFlowGreen, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "${task.reviewer ?: "林深"} 已审核通过，默认未提交、未推送。",
+                    "${task.reviewer ?: "你"} 已审核通过，默认未提交、未推送。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MindFlowTextSecondary,
                 )

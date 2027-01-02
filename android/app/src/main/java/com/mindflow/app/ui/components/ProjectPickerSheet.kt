@@ -95,7 +95,7 @@ fun ProjectPickerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color.White,
+        containerColor = Color(0xFFF3FAF6),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         Column(
@@ -197,7 +197,7 @@ fun ProjectPickerSheet(
                             if (checked) {
                                 IconButton(
                                     onClick = { primaryId = project.id },
-                                    modifier = Modifier.size(36.dp),
+                                    modifier = Modifier.size(40.dp),
                                 ) {
                                     Icon(
                                         if (isPrimary) Icons.Outlined.Star else Icons.Outlined.StarBorder,
@@ -207,7 +207,7 @@ fun ProjectPickerSheet(
                                     )
                                 }
                             } else {
-                                Spacer(Modifier.size(36.dp))
+                                Spacer(Modifier.size(40.dp))
                             }
                         }
                     }

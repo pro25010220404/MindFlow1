@@ -1,6 +1,7 @@
 package com.mindflow.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -90,7 +91,7 @@ fun MessagesScreen(
     val unread = events.count { it.status == EventStatus.PENDING }
 
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -98,7 +99,7 @@ fun MessagesScreen(
                 Spacer(Modifier.weight(1f))
                 Box(
                     Modifier
-                        .size(38.dp)
+                        .size(40.dp)
                         .background(MindFlowSurfaceHigh, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -170,7 +171,7 @@ private fun messageChipColors() = FilterChipDefaults.filterChipColors(
     selectedContainerColor = MindFlowMint,
     selectedLabelColor = Color.White,
     labelColor = MindFlowTextTertiary,
-    containerColor = MindFlowSurface,
+    containerColor = Color(0xFFF3FAF6),
 )
 
 @Composable
@@ -186,7 +187,7 @@ private fun MessageCard(
     MindFlowCard(onClick = onToggle) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SourceChip(event.source)
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             if (important) {
                 Box(
                     Modifier
@@ -201,7 +202,7 @@ private fun MessageCard(
                 color = MindFlowTextTertiary,
             )
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
             event.title,
             style = MaterialTheme.typography.titleMedium,
@@ -235,12 +236,13 @@ private fun MessageCard(
         if (expanded) {
             Spacer(Modifier.height(12.dp))
             HorizontalDivider(color = MindFlowLineSoft)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .background(MindFlowBg, RoundedCornerShape(12.dp))
-                    .padding(11.dp),
+                    .background(Color.White.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                    .border(1.dp, MindFlowMint.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                    .padding(12.dp),
             ) {
                 Text(
                     event.raw ?: event.summary,
@@ -249,15 +251,15 @@ private fun MessageCard(
                     fontFamily = FontFamily.Monospace,
                 )
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Outlined.AutoAwesome,
                     contentDescription = null,
                     tint = MindFlowMint,
-                    modifier = Modifier.size(15.dp),
+                    modifier = Modifier.size(16.dp),
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(
                     "AI 摘要：${event.summary}",
                     style = MaterialTheme.typography.bodySmall,
@@ -265,7 +267,7 @@ private fun MessageCard(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (event.relatedTaskId != null) {
                     Button(

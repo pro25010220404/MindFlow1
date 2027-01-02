@@ -76,7 +76,7 @@ import com.mindflow.app.ui.theme.MindFlowTextSecondary
 @Composable
 fun WelcomeScreen(
     viewModel: MindFlowViewModel,
-    userName: String = "林深",
+    userName: String = "",
     onEnter: () -> Unit,
 ) {
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()

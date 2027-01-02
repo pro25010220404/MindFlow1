@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,6 +51,7 @@ import com.mindflow.app.data.model.DeviceStatus
 import com.mindflow.app.service.MindFlowNotificationListener
 import com.mindflow.app.ui.MindFlowViewModel
 import com.mindflow.app.ui.components.GlassOutlinedButton
+import com.mindflow.app.ui.components.MintSwitch
 import com.mindflow.app.ui.components.*
 import com.mindflow.app.ui.theme.*
 import com.mindflow.app.util.formatDateTime
@@ -89,7 +90,7 @@ fun DevicesScreen(viewModel: MindFlowViewModel) {
     )
 
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -99,7 +100,7 @@ fun DevicesScreen(viewModel: MindFlowViewModel) {
                         if (accessEnabled) Icons.Outlined.CheckCircle else Icons.Outlined.WarningAmber,
                         contentDescription = null,
                         tint = if (accessEnabled) MindFlowGreen else MindFlowAmber,
-                        modifier = Modifier.size(19.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
@@ -119,7 +120,7 @@ fun DevicesScreen(viewModel: MindFlowViewModel) {
                         )
                     }
                 }
-                Spacer(Modifier.height(9.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = { MindFlowNotificationListener.openSystemSettings(context) },
@@ -155,7 +156,8 @@ fun DevicesScreen(viewModel: MindFlowViewModel) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                            .heightIn(min = 56.dp)
+                            .padding(start = 48.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -169,7 +171,7 @@ fun DevicesScreen(viewModel: MindFlowViewModel) {
                                 color = MindFlowTextTertiary,
                             )
                         }
-                        Switch(
+                        MintSwitch(
                             checked = enabled && collectionEnabled,
                             enabled = collectionEnabled,
                             onCheckedChange = { checked ->
@@ -211,12 +213,12 @@ fun DevicesScreen(viewModel: MindFlowViewModel) {
                     autoOverrideMemory,
                     onToggle = { autoOverrideMemory = it },
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MindFlowGreen.copy(alpha = 0.06f), RoundedCornerShape(8.dp))
-                        .padding(9.dp),
+                        .background(MindFlowGreen.copy(alpha = 0.06f), RoundedCornerShape(12.dp))
+                        .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Outlined.Lock, contentDescription = null, tint = MindFlowGreen, modifier = Modifier.size(14.dp))
@@ -233,15 +235,16 @@ fun DevicesScreen(viewModel: MindFlowViewModel) {
         item {
             MindFlowCard {
                 SectionTitle("安全审计", "只读记录，保留认证、授权与高风险操作拦截。")
-                Spacer(Modifier.height(6.dp))
-                AuditLine("Worker 设备认证通过", "worker-win-01 · 证书指纹匹配", MindFlowGreen)
-                AuditLine("金融通知端侧脱敏", "EVT-769 金额与订单号已替换为占位符", MindFlowCyan)
-                AuditLine("高风险操作已被拦截", "MF-2041 尝试 git push 被策略拒绝", MindFlowAmber)
-                AuditLine("用户删除一条过期记忆", "M-009 原负责人信息已失效并删除", MindFlowTextTertiary)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "暂无审计记录。设备认证、授权变更与高风险操作拦截发生后，会如实记录在这里。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MindFlowTextTertiary,
+                )
             }
         }
 
-        item { Spacer(Modifier.height(10.dp)) }
+        item { Spacer(Modifier.height(8.dp)) }
     }
 }
 
@@ -251,14 +254,14 @@ private fun DeviceCard(device: DeviceInfo) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
-                    .size(38.dp)
+                    .size(36.dp)
                     .background(
                         when (device.kind) {
                             DeviceKind.ANDROID -> MindFlowCyan.copy(alpha = 0.12f)
                             DeviceKind.CLOUD -> MindFlowViolet.copy(alpha = 0.12f)
                             DeviceKind.WORKER -> MindFlowGreen.copy(alpha = 0.12f)
                         },
-                        RoundedCornerShape(10.dp),
+                        RoundedCornerShape(11.dp),
                     ),
                 contentAlignment = Alignment.Center,
             ) {
@@ -277,7 +280,7 @@ private fun DeviceCard(device: DeviceInfo) {
                     modifier = Modifier.size(20.dp),
                 )
             }
-            Spacer(Modifier.width(9.dp))
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(device.name, style = MaterialTheme.typography.titleMedium, color = MindFlowText)
                 Text(
@@ -296,17 +299,17 @@ private fun DeviceCard(device: DeviceInfo) {
                 },
             )
         }
-        Spacer(Modifier.height(7.dp))
+        Spacer(Modifier.height(8.dp))
         Text(device.detail, style = MaterialTheme.typography.bodySmall, color = MindFlowTextTertiary)
         Spacer(Modifier.height(8.dp))
         device.metrics.forEach { metric ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(metric.label, color = MindFlowTextTertiary, fontSize = 9.sp, modifier = Modifier.width(64.dp))
+                Text(metric.label, color = MindFlowTextTertiary, fontSize = 11.sp, modifier = Modifier.width(64.dp))
                 LinearProgressIndicator(
                     progress = { metric.percent / 100f },
                     modifier = Modifier
                         .weight(1f)
-                        .height(3.dp),
+                        .height(4.dp),
                     color = when (device.kind) {
                         DeviceKind.ANDROID -> MindFlowCyan
                         DeviceKind.CLOUD -> MindFlowViolet
@@ -314,8 +317,8 @@ private fun DeviceCard(device: DeviceInfo) {
                     },
                     trackColor = MindFlowLine,
                 )
-                Spacer(Modifier.width(7.dp))
-                Text(metric.value, color = MindFlowTextSecondary, fontSize = 9.sp)
+                Spacer(Modifier.width(8.dp))
+                Text(metric.value, color = MindFlowTextSecondary, fontSize = 11.sp)
             }
             Spacer(Modifier.height(4.dp))
         }
@@ -338,7 +341,8 @@ private fun SecurityRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 7.dp),
+            .heightIn(min = 56.dp)
+            .padding(start = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -346,12 +350,12 @@ private fun SecurityRow(
                 Text(title, style = MaterialTheme.typography.bodyMedium, color = MindFlowText)
                 if (locked) {
                     Spacer(Modifier.width(4.dp))
-                    Icon(Icons.Outlined.Lock, contentDescription = null, tint = MindFlowTextTertiary, modifier = Modifier.size(11.dp))
+                    Icon(Icons.Outlined.Lock, contentDescription = null, tint = MindFlowTextTertiary, modifier = Modifier.size(12.dp))
                 }
             }
             Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MindFlowTextTertiary)
         }
-        Switch(
+        MintSwitch(
             checked = checked,
             enabled = !locked,
             onCheckedChange = onToggle,
@@ -368,7 +372,7 @@ private fun AuditLine(title: String, detail: String, tint: androidx.compose.ui.g
                 .size(5.dp)
                 .background(tint, RoundedCornerShape(999.dp)),
         )
-        Spacer(Modifier.width(7.dp))
+        Spacer(Modifier.width(8.dp))
         Column {
             Text(title, style = MaterialTheme.typography.bodySmall, color = MindFlowTextSecondary)
             Text(detail, style = MaterialTheme.typography.labelSmall, color = MindFlowTextTertiary)

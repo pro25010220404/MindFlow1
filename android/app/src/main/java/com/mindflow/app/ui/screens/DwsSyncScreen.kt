@@ -1,6 +1,5 @@
 package com.mindflow.app.ui.screens
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -23,8 +22,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,8 +42,10 @@ import com.mindflow.app.data.model.Project
 import com.mindflow.app.data.remote.dto.MessageInsightDto
 import com.mindflow.app.ui.MindFlowViewModel
 import com.mindflow.app.ui.components.Chip
+import com.mindflow.app.ui.components.MintSwitch
 import com.mindflow.app.ui.components.EmptyHint
 import com.mindflow.app.ui.components.GlassOutlinedButton
+import com.mindflow.app.ui.components.rememberGlassMessage
 import com.mindflow.app.ui.components.MindFlowCard
 import com.mindflow.app.ui.components.ProjectPickerSheet
 import com.mindflow.app.ui.theme.MindFlowLine
@@ -69,7 +67,7 @@ fun DwsSyncScreen(
     viewModel: MindFlowViewModel,
     onBack: () -> Unit = {},
 ) {
-    val context = LocalContext.current
+    val showGlassMessage = rememberGlassMessage()
     val state by viewModel.dwsState.collectAsStateWithLifecycle()
     val conversations by viewModel.dwsConversations.collectAsStateWithLifecycle(initialValue = emptyList())
     val messages by viewModel.dwsRecentMessages.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -83,7 +81,7 @@ fun DwsSyncScreen(
     var pickerConversation by remember { mutableStateOf<DwsConversation?>(null) }
 
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
@@ -122,11 +120,9 @@ fun DwsSyncScreen(
                     primaryProjectId = binding?.primaryProjectId,
                     onToggle = { enabled ->
                         viewModel.setDwsConversationEnabled(conversation.id, enabled)
-                        Toast.makeText(
-                            context,
+                        showGlassMessage(
                             if (enabled) "已开启采集：${conversation.name}" else "已关闭采集：${conversation.name}",
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                        )
                     },
                     onSync = { viewModel.syncDwsHistory(conversation.id) },
                     onEditProjects = { pickerConversation = conversation },
@@ -179,12 +175,10 @@ fun DwsSyncScreen(
             onDismiss = { pickerConversation = null },
             onSave = { projectIds, primaryId ->
                 viewModel.setConversationProjects(conversation.id, projectIds, primaryId)
-                Toast.makeText(
-                    context,
+                showGlassMessage(
                     if (projectIds.isEmpty()) "已取消关联项目"
                     else "已为「${conversation.name}」关联 ${projectIds.size} 个项目",
-                    Toast.LENGTH_SHORT,
-                ).show()
+                )
             },
         )
     }
@@ -309,7 +303,7 @@ private fun StatusCard(
             Button(
                 onClick = onToggleRealtime,
                 shape = RoundedCornerShape(50),
-                modifier = Modifier.height(38.dp),
+                modifier = Modifier.height(44.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (state.realtimeActive) MindFlowText else MindFlowMint,
@@ -378,7 +372,7 @@ private fun ConversationCard(
     onSync: () -> Unit,
     onEditProjects: () -> Unit,
 ) {
-    MindFlowCard(contentPadding = 18.dp) {
+    MindFlowCard(contentPadding = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -404,17 +398,7 @@ private fun ConversationCard(
                     color = MindFlowTextTertiary,
                 )
             }
-            Switch(
-                checked = conversation.enabled,
-                onCheckedChange = onToggle,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = MindFlowMint,
-                    uncheckedThumbColor = Color.White,
-                    uncheckedTrackColor = MindFlowLine,
-                    uncheckedBorderColor = Color.Transparent,
-                ),
-            )
+            MintSwitch(checked = conversation.enabled, onCheckedChange = onToggle)
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -485,7 +469,7 @@ private fun InsightCard(
         "project" -> "项目"
         else -> insight.kind
     }
-    MindFlowCard(contentPadding = 18.dp) {
+    MindFlowCard(contentPadding = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Chip(kindLabel, MindFlowMint)
             Spacer(Modifier.weight(1f))
@@ -523,8 +507,8 @@ private fun InsightCard(
             Button(
                 onClick = onConfirm,
                 shape = RoundedCornerShape(50),
-                modifier = Modifier.height(36.dp),
-                contentPadding = PaddingValues(horizontal = 18.dp),
+                modifier = Modifier.height(44.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MindFlowMint,
                     contentColor = Color.White,
@@ -546,7 +530,7 @@ private fun InsightCard(
 
 @Composable
 private fun MessageCard(message: DwsMessage) {
-    MindFlowCard(contentPadding = 18.dp) {
+    MindFlowCard(contentPadding = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "${message.conversationName.ifBlank { message.conversationId }} · " +
